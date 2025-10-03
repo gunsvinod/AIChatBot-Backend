@@ -11,7 +11,6 @@ redis_client = redis.Redis(host="localhost", port=6379, db=0, decode_responses=T
 async def process_query(query: str):
 
     cleaned_query = clean_text(query)
-    print("CLEANED QUERY:", cleaned_query)
 
     if "order" in query.lower():
         order_id = "".join([c for c in query if c.isdigit()])
@@ -30,18 +29,10 @@ async def process_query(query: str):
     # 4. Check Redis cache before GPT
     cached_answer = redis_client.get(cleaned_query)
     if cached_answer:
-        print("CACHE HIT")
+        print("cache hits")
         return {"type": "text", "content": cached_answer}
 
     try:
-        # resp = client.responses.create(
-        #     model="ai/gemma3-",
-        #     input=[
-        #         {"role": "system", "content": "You are a helpful e-commerce assistant."},
-        #         {"role": "user", "content": query},
-        #     ],
-        #     max_output_tokens=500,
-        # )
         resp = client.chat.completions.create(
         model="ai/gemma3-qat:270M-F16",
         messages=[
